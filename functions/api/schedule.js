@@ -2,7 +2,8 @@
 export async function onRequestGet(context) {
   const { request, env } = context;
   const url = new URL(request.url);
-  const email = url.searchParams.get('email');
+  const rawEmail = url.searchParams.get('email');
+  const email = (rawEmail || '').trim().toLowerCase();
 
   if (!email) {
     return new Response(JSON.stringify({ error: 'Email parameter required' }), {
@@ -15,7 +16,7 @@ export async function onRequestGet(context) {
     if (env.DB) {
       const user = await env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(email).first();
       if (!user) {
-        return new Response(JSON.stringify({ found: false }), {
+        return new Response(JSON.stringify({ found: false, connected: true }), {
           headers: { 'Content-Type': 'application/json' }
         });
       }
@@ -24,6 +25,7 @@ export async function onRequestGet(context) {
       if (schedule) {
         return new Response(JSON.stringify({
           found: true,
+          connected: true,
           events: JSON.parse(schedule.events_json || '[]'),
           answers: JSON.parse(schedule.answers_json || '{}'),
           updatedAt: schedule.updated_at
@@ -33,11 +35,11 @@ export async function onRequestGet(context) {
       }
     }
 
-    return new Response(JSON.stringify({ found: false }), {
+    return new Response(JSON.stringify({ found: false, connected: !!env.DB }), {
       headers: { 'Content-Type': 'application/json' }
     });
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
+    return new Response(JSON.stringify({ error: err.message, connected: false }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }
     });
@@ -49,7 +51,8 @@ export async function onRequestPost(context) {
 
   try {
     const data = await request.json();
-    const { email, events, answers, snapshotUrl } = data;
+    const email = (data.email || '').trim().toLowerCase();
+    const { events, answers, snapshotUrl } = data;
 
     if (!email) {
       return new Response(JSON.stringify({ error: 'Email required' }), {

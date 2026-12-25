@@ -357,6 +357,111 @@ body {
   padding: 0;
 }
 
+.btn-color-add {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(79, 70, 229, 0.35);
+  transition: all 0.15s ease;
+}
+.btn-color-add:hover {
+  background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.5);
+  transform: translateY(-0.5px);
+}
+.btn-color-add:active {
+  transform: translateY(0);
+}
+
+#addBtn {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(79, 70, 229, 0.3);
+}
+#addBtn:hover {
+  background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.45);
+}
+
+.color-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+.color-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.swatch-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  position: relative;
+  flex-shrink: 0;
+}
+.swatch-btn:hover {
+  transform: scale(1.18);
+}
+.swatch-btn.active {
+  border-color: hsl(var(--foreground));
+  box-shadow: 0 0 0 2px hsl(var(--card)), 0 0 0 3.5px hsl(var(--foreground));
+  transform: scale(1.1);
+}
+.custom-color-wrapper {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.custom-color-wrapper input[type="color"] {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  left: 0;
+  top: 0;
+}
+.custom-color-indicator {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px dashed hsl(var(--muted-foreground));
+  display: block;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.custom-color-wrapper:hover .custom-color-indicator {
+  transform: scale(1.18);
+}
+.custom-color-indicator.active {
+  border: 2px solid hsl(var(--foreground));
+  box-shadow: 0 0 0 2px hsl(var(--card)), 0 0 0 3.5px hsl(var(--foreground));
+}
+
+@keyframes pulseGlow {
+  0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.6); }
+  50% { box-shadow: 0 0 0 8px rgba(99, 102, 241, 0.2); }
+  100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+}
+.pulse-highlight {
+  animation: pulseGlow 1.2s ease-out;
+  border-color: #6366f1 !important;
+}
+
 /* -------------------------------------------------------------
    Main Split Layout (Grid + Sidebar)
    ------------------------------------------------------------- */
@@ -921,6 +1026,10 @@ body {
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
             <span>Trim</span>
           </button>
+          <button class="btn btn-sm btn-color-add" id="topAddBlockBtn" data-tooltip="Add a new routine block to your schedule">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add Block</span>
+          </button>
         </div>
       </div>
 
@@ -934,10 +1043,10 @@ body {
     <aside class="sidebar">
 
       <!-- Block Editor Card -->
-      <div class="panel-card">
+      <div class="panel-card" id="editorCard">
         <div class="card-meta-bar">
           <span class="badge-tag" id="editorModeBadge">New Block</span>
-          <span style="font-size:11px; color:hsl(var(--muted-foreground));">Click block to edit</span>
+          <span style="font-size:11px; color:hsl(var(--muted-foreground));">Click block or grid to edit</span>
         </div>
 
         <div class="field">
@@ -975,7 +1084,7 @@ body {
         <div class="grid-2">
           <div class="field">
             <label for="taskStart">Start Time</label>
-            <input class="input" id="taskStart" type="time" value="19:00" step="1800" />
+            <input class="input" id="taskStart" type="time" value="10:00" step="1800" />
           </div>
           <div class="field">
             <label for="taskDuration">Duration</label>
@@ -987,6 +1096,27 @@ body {
               <option value="2">2 hours</option>
               <option value="3">3 hours</option>
             </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Block Color (Editable)</label>
+          <div class="color-picker-row">
+            <div class="color-swatches" id="colorSwatches">
+              <button type="button" class="swatch-btn active" data-color="#3b82f6" style="background:#3b82f6;" title="Blue"></button>
+              <button type="button" class="swatch-btn" data-color="#8b5cf6" style="background:#8b5cf6;" title="Violet"></button>
+              <button type="button" class="swatch-btn" data-color="#10b981" style="background:#10b981;" title="Emerald"></button>
+              <button type="button" class="swatch-btn" data-color="#f59e0b" style="background:#f59e0b;" title="Amber"></button>
+              <button type="button" class="swatch-btn" data-color="#f43f5e" style="background:#f43f5e;" title="Rose"></button>
+              <button type="button" class="swatch-btn" data-color="#06b6d4" style="background:#06b6d4;" title="Cyan"></button>
+              <button type="button" class="swatch-btn" data-color="#f97316" style="background:#f97316;" title="Orange"></button>
+              <button type="button" class="swatch-btn" data-color="#64748b" style="background:#64748b;" title="Slate"></button>
+            </div>
+            <label class="custom-color-wrapper" data-tooltip="Pick custom color">
+              <input type="color" id="taskColorPicker" value="#3b82f6" />
+              <span class="custom-color-indicator" id="taskColorIndicator" style="background:#3b82f6;"></span>
+            </label>
+            <input type="hidden" id="taskColor" value="#3b82f6" />
           </div>
         </div>
 
@@ -1050,7 +1180,7 @@ body {
 
   <!-- Flat Minimalist Footer -->
   <footer class="app-footer">
-    Routine Lab · Cloudflare Pages & D1 · Mandatory ML & Labs · 1h Cooldown (4–6 PM)
+    Routine Lab · Cloudflare Pages & D1 (routine-planner-db) · Multi-Account Email Sync · Mandatory ML & Labs
   </footer>
 </div>
 
@@ -1192,6 +1322,52 @@ function categoryName(t){
   return ({gate:'GATE', exam:'Exam', build:'Tech', routine:'Running', life:'Rest', meal:'Food', fixed:'College'})[t] || t;
 }
 
+function getCategoryColor(type){
+  const map = {
+    gate: '#3b82f6',
+    exam: '#f59e0b',
+    build: '#8b5cf6',
+    routine: '#10b981',
+    life: '#22c55e',
+    meal: '#f43f5e',
+    fixed: '#71717a'
+  };
+  return map[type] || '#3b82f6';
+}
+
+function hexToRgba(hex, alpha=1){
+  if(!hex || typeof hex !== 'string') return hex;
+  let c = hex.replace('#', '');
+  if(c.length === 3) c = c.split('').map(x => x+x).join('');
+  if(c.length !== 6) return hex;
+  let num = parseInt(c, 16);
+  if(isNaN(num)) return hex;
+  return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+}
+
+function setColorPickerValue(color){
+  if(!color) color = '#3b82f6';
+  $('taskColor').value = color;
+  $('taskColorPicker').value = color;
+  $('taskColorIndicator').style.background = color;
+
+  let matched = false;
+  document.querySelectorAll('.swatch-btn').forEach(btn => {
+    if(btn.dataset.color.toLowerCase() === color.toLowerCase()){
+      btn.classList.add('active');
+      matched = true;
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+
+  if(!matched){
+    $('taskColorIndicator').classList.add('active');
+  } else {
+    $('taskColorIndicator').classList.remove('active');
+  }
+}
+
 function render(){
   const cal = $('calendar');
   cal.innerHTML = '';
@@ -1244,11 +1420,32 @@ function render(){
       $('statusText').textContent = `Moved to ${day} at ${timeText(start)}.`;
     });
 
+    // Click empty calendar slot to add a block at that day and hour
+    col.addEventListener('click', (e) => {
+      if(e.target === col){
+        let r = col.getBoundingClientRect();
+        let y = e.clientY - r.top;
+        let clickedHour = Math.floor((y / HOUR_PX + MIN_H) * 2) / 2;
+        clickedHour = Math.max(MIN_H, Math.min(MAX_H - 1, clickedHour));
+        startNewBlock(di, clickedHour);
+      }
+    });
+
     events.filter(e => e.day === di).forEach(ev => {
       let card = document.createElement('div');
       card.className = 'event-card ' + ev.type + (ev.fixed ? ' fixed' : ' draggable');
       card.style.top = ((ev.start - MIN_H) * HOUR_PX + 2) + 'px';
       card.style.height = Math.max(ev.dur * HOUR_PX - 4, 18) + 'px';
+
+      // Custom or category color
+      const blockColor = ev.color || getCategoryColor(ev.type);
+      if(blockColor){
+        const isDark = document.documentElement.classList.contains('dark');
+        card.style.borderLeft = `3.5px solid ${blockColor}`;
+        card.style.borderColor = isDark ? hexToRgba(blockColor, 0.45) : hexToRgba(blockColor, 0.3);
+        card.style.backgroundColor = isDark ? hexToRgba(blockColor, 0.22) : hexToRgba(blockColor, 0.12);
+      }
+
       card.setAttribute('data-tooltip', `${timeText(ev.start)}–${timeText(ev.start + ev.dur)} · ${ev.title} ${ev.note ? '(' + ev.note + ')' : ''} ${ev.fixed ? '· [Locked]' : ''}`);
 
       const lockIcon = ev.fixed
@@ -1312,10 +1509,17 @@ function editEvent(id){
   $('taskDuration').value = String(e.dur);
   $('taskNote').value = e.note || '';
   $('taskLocked').checked = !!e.fixed;
+
+  // Set editable color in picker
+  setColorPickerValue(e.color || getCategoryColor(e.type));
+
   $('editorModeBadge').textContent = 'Editing';
-  $('addBtn').textContent = 'Update';
+  $('addBtn').innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> <span>Update Block</span>`;
   $('deleteBtn').style.display = 'flex';
   $('statusText').textContent = 'Editing: ' + e.title;
+
+  $('editorCard').classList.add('pulse-highlight');
+  setTimeout(() => $('editorCard').classList.remove('pulse-highlight'), 1000);
 }
 
 function clearEditor(){
@@ -1324,10 +1528,44 @@ function clearEditor(){
   $('taskNote').value = '';
   $('taskLocked').checked = false;
   $('editorModeBadge').textContent = 'New Block';
-  $('addBtn').textContent = 'Save Block';
+  $('addBtn').innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> <span>Save Block</span>`;
   $('deleteBtn').style.display = 'none';
   selectedId = null;
+  setColorPickerValue(getCategoryColor($('taskType').value));
 }
+
+function startNewBlock(dayIndex=null, startHour=null){
+  clearEditor();
+  if(dayIndex !== null && dayIndex >= 0 && dayIndex < 7){
+    $('taskDay').value = DAYS[dayIndex];
+  }
+  if(startHour !== null && !isNaN(startHour)){
+    $('taskStart').value = timeText(startHour);
+  } else if(!$('taskStart').value){
+    $('taskStart').value = '10:00';
+  }
+  $('editorCard').classList.add('pulse-highlight');
+  setTimeout(() => $('editorCard').classList.remove('pulse-highlight'), 1200);
+  $('taskTitle').focus();
+  $('statusText').textContent = 'Ready to add new block.';
+}
+
+$('topAddBlockBtn').onclick = () => startNewBlock();
+
+// Wire color picker events
+document.querySelectorAll('.swatch-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    setColorPickerValue(btn.dataset.color);
+  });
+});
+
+$('taskColorPicker').addEventListener('input', (e) => {
+  setColorPickerValue(e.target.value);
+});
+
+$('taskType').addEventListener('change', (e) => {
+  setColorPickerValue(getCategoryColor(e.target.value));
+});
 
 $('deleteBtn').onclick = () => {
   const id = $('editingId').value;
@@ -1345,27 +1583,50 @@ $('deleteBtn').onclick = () => {
 
 $('addBtn').onclick = () => {
   const title = $('taskTitle').value.trim();
-  if(!title){ $('taskTitle').focus(); return; }
-  let [h, m] = $('taskStart').value.split(':').map(Number);
-  let start = h + m / 60, dur = Number($('taskDuration').value), day = DAYS.indexOf($('taskDay').value), type = $('taskType').value, note = $('taskNote').value.trim(), isLocked = $('taskLocked').checked, id = $('editingId').value;
-
-  if(start < MIN_H || start + dur > MAX_H){
-    $('statusText').textContent = 'Keep blocks between 06:00 and 24:00.';
+  if(!title){
+    $('taskTitle').focus();
+    $('statusText').textContent = 'Please enter an activity name.';
     return;
   }
 
+  let startVal = $('taskStart').value;
+  let h = 9, m = 0;
+  if(startVal && startVal.includes(':')){
+    const parts = startVal.split(':').map(Number);
+    if(!isNaN(parts[0])) h = parts[0];
+    if(!isNaN(parts[1])) m = parts[1];
+  }
+  let start = h + m / 60;
+  let dur = Number($('taskDuration').value) || 1;
+  let dayIdx = DAYS.indexOf($('taskDay').value);
+  let day = dayIdx >= 0 ? dayIdx : 0;
+  let type = $('taskType').value || 'fixed';
+  let note = $('taskNote').value.trim();
+  let isLocked = $('taskLocked').checked;
+  let color = $('taskColor').value || getCategoryColor(type);
+  let id = $('editingId').value;
+
+  if(start < MIN_H) start = MIN_H;
+  if(start + dur > MAX_H) start = Math.max(MIN_H, MAX_H - dur);
+
   if(id){
     let e = events.find(x => x.id === id);
-    Object.assign(e, { title, day, start, dur, type, note, fixed: isLocked });
+    if(e){
+      Object.assign(e, { title, day, start, dur, type, note, fixed: isLocked, color });
+      $('statusText').textContent = `Updated "${title}".`;
+    } else {
+      events.push({ id: makeId(), title, day, start, dur, type, note, fixed: isLocked, color });
+      $('statusText').textContent = `Added "${title}".`;
+    }
   } else {
-    events.push({ id: makeId(), title, day, start, dur, type, note, fixed: isLocked });
+    events.push({ id: makeId(), title, day, start, dur, type, note, fixed: isLocked, color });
+    $('statusText').textContent = `Added "${title}".`;
   }
 
   clearEditor();
   render();
   updateMetrics();
   scheduleAutoSave();
-  $('statusText').textContent = 'Block saved.';
 };
 
 $('cancelEditBtn').onclick = clearEditor;
@@ -1407,8 +1668,40 @@ function updateMetrics(){
   $('lifeMetric').textContent = formatHours(life);
 }
 
-// Cloudflare persistence & auto-save
+// Cloudflare D1 persistence & multi-account synchronization
 let autoSaveTimer = null;
+let isD1Connected = false;
+
+function getStorageKey(email){
+  return email ? `routineLabEvents_${email.toLowerCase()}` : 'routineLabEvents_guest';
+}
+
+function markD1Connected(connected){
+  isD1Connected = !!connected;
+  const chip = $('authChip');
+  if(currentUserEmail){
+    $('authDot').style.background = isD1Connected ? '#10b981' : '#f59e0b';
+    chip.setAttribute('data-tooltip', isD1Connected
+      ? `D1 Connected (routine-planner-db) · Active: ${currentUserEmail}`
+      : `D1 Offline / Mock · Active: ${currentUserEmail}`);
+  } else {
+    $('authDot').style.background = isD1Connected ? '#3b82f6' : 'hsl(var(--muted-foreground))';
+    chip.setAttribute('data-tooltip', isD1Connected
+      ? 'D1 Connected (routine-planner-db) · Sign in to sync your schedule'
+      : 'Guest Mode · Sign in with email to connect D1');
+  }
+}
+
+async function checkD1Status(){
+  try{
+    const res = await fetch('/api/auth');
+    const d = await res.json();
+    markD1Connected(d && d.connected);
+  }catch(_){
+    markD1Connected(false);
+  }
+}
+
 function scheduleAutoSave(){
   saveLocal(false);
   clearTimeout(autoSaveTimer);
@@ -1421,7 +1714,8 @@ function scheduleAutoSave(){
 
 function saveLocal(show=true){
   try{
-    localStorage.setItem('routineLabEvents', JSON.stringify(events));
+    const key = getStorageKey(currentUserEmail);
+    localStorage.setItem(key, JSON.stringify(events));
     if(show) $('statusText').textContent = 'Saved locally.';
   }catch(e){
     $('statusText').textContent = 'Storage full.';
@@ -1434,7 +1728,7 @@ async function syncToCloudflare(showNotice=true){
     return;
   }
   try{
-    $('statusText').textContent = 'Syncing...';
+    $('statusText').textContent = 'Syncing to D1...';
     const res = await fetch('/api/schedule', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1442,14 +1736,17 @@ async function syncToCloudflare(showNotice=true){
     });
     const d = await res.json();
     if(d.success){
-      $('statusText').textContent = showNotice ? 'Synced to Cloudflare' : 'Synced.';
-    } else {
-      $('statusText').textContent = 'Saved locally.';
       saveLocal(false);
+      markD1Connected(d.connected !== false);
+      const targetDb = d.connected ? 'Cloudflare D1' : 'Local Draft';
+      $('statusText').textContent = showNotice ? `Synced to ${targetDb}` : 'Synced.';
+    } else {
+      saveLocal(false);
+      $('statusText').textContent = 'Saved locally.';
     }
   }catch(err){
     saveLocal(false);
-    $('statusText').textContent = 'Saved locally.';
+    $('statusText').textContent = 'Saved locally (offline).';
   }
 }
 
@@ -1504,41 +1801,53 @@ $('screenshotBtn').onclick = async () => {
   }
 };
 
-// Auth
+// Auth & Multi-Account Isolation
 function updateAuthBadge(){
   if(currentUserEmail){
     $('authLabel').textContent = currentUserEmail;
-    $('authDot').style.background = '#10b981';
+    $('authDot').style.background = isD1Connected ? '#10b981' : '#f59e0b';
     $('loginBtn').innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> <span>Sign Out</span>`;
     $('loginBtn').onclick = signOut;
+    $('authChip').setAttribute('data-tooltip', isD1Connected 
+      ? `D1 Connected (routine-planner-db) · Active: ${currentUserEmail}` 
+      : `Active: ${currentUserEmail} · Click to switch`);
   } else {
     $('authLabel').textContent = 'Guest';
-    $('authDot').style.background = 'hsl(var(--muted-foreground))';
+    $('authDot').style.background = isD1Connected ? '#3b82f6' : 'hsl(var(--muted-foreground))';
     $('loginBtn').innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg> <span>Sign In</span>`;
     $('loginBtn').onclick = openLogin;
+    $('authChip').setAttribute('data-tooltip', isD1Connected
+      ? 'D1 Connected (routine-planner-db) · Sign in with email to sync'
+      : 'Guest Mode · Sign in with email to connect D1');
   }
 }
 
-function openLogin(){ $('loginModal').classList.add('open'); $('userEmailInput').focus(); }
+function openLogin(){
+  $('userEmailInput').value = currentUserEmail || '';
+  $('loginModal').classList.add('open');
+  $('userEmailInput').focus();
+}
 function closeLogin(){ $('loginModal').classList.remove('open'); }
 $('loginModal').addEventListener('click', (e) => { if(e.target === $('loginModal')) closeLogin(); });
 $('closeLoginBtn').onclick = closeLogin;
 
 $('loginForm').onsubmit = async (e) => {
   e.preventDefault();
-  const email = $('userEmailInput').value.trim();
-  if(!email) return;
+  const email = $('userEmailInput').value.trim().toLowerCase();
+  if(!email || !email.includes('@')) return;
 
   const submitBtn = e.target.querySelector('button[type="submit"]');
   submitBtn.disabled = true;
-  submitBtn.textContent = 'Signing in...';
+  submitBtn.textContent = 'Connecting...';
 
   try {
-    await fetch('/api/auth', {
+    const authRes = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email })
     });
+    const authData = await authRes.json();
+    if(authData.connected) markD1Connected(true);
   } catch(_){}
 
   currentUserEmail = email;
@@ -1548,28 +1857,64 @@ $('loginForm').onsubmit = async (e) => {
   submitBtn.disabled = false;
   submitBtn.textContent = 'Sign In';
 
+  $('statusText').textContent = `Loading routine for ${email}...`;
   try {
     const schedRes = await fetch(`/api/schedule?email=${encodeURIComponent(email)}`);
     const schedData = await schedRes.json();
+    if(schedData.connected) markD1Connected(true);
+
     if(schedData.found && Array.isArray(schedData.events) && schedData.events.length){
       events = schedData.events;
+      saveLocal(false);
       render();
       updateMetrics();
-      $('statusText').textContent = 'Loaded from cloud.';
+      $('statusText').textContent = `Synced: loaded from D1 (${email})`;
     } else {
-      $('statusText').textContent = 'Signed in.';
+      // New or uninitialized account: check for scoped local draft, else start from clean baseline
+      const cached = localStorage.getItem(getStorageKey(email));
+      if(cached){
+        try { events = JSON.parse(cached); } catch(_){ cloneBase(); }
+      } else {
+        cloneBase();
+      }
+      saveLocal(false);
+      render();
+      updateMetrics();
+      $('statusText').textContent = `Initialized new D1 schedule for ${email}`;
       syncToCloudflare(false);
     }
   } catch(_){
-    $('statusText').textContent = 'Signed in (offline mode).';
+    const cached = localStorage.getItem(getStorageKey(email));
+    if(cached){
+      try { events = JSON.parse(cached); } catch(_){ cloneBase(); }
+    } else {
+      cloneBase();
+    }
+    saveLocal(false);
+    render();
+    updateMetrics();
+    $('statusText').textContent = `Signed in as ${email} (offline mode).`;
   }
 };
 
 function signOut(){
+  if(currentUserEmail){
+    saveLocal(false);
+  }
   currentUserEmail = null;
   localStorage.removeItem('routine_email');
   updateAuthBadge();
-  $('statusText').textContent = 'Signed out.';
+
+  // Reset to guest session or base schedule to prevent cross-account pollution
+  const guestSaved = localStorage.getItem('routineLabEvents_guest');
+  if(guestSaved){
+    try { events = JSON.parse(guestSaved); } catch(_){ cloneBase(); }
+  } else {
+    cloneBase();
+  }
+  render();
+  updateMetrics();
+  $('statusText').textContent = 'Signed out. Guest session active.';
 }
 
 // Theme Toggle (Light / Dark shadcn mode)
@@ -1662,12 +2007,35 @@ window.addEventListener('keydown', e => {
 
 // Init
 updateAuthBadge();
-try {
-  let saved = localStorage.getItem('routineLabEvents');
-  if(saved){ events = JSON.parse(saved); } else cloneBase();
-} catch(e){ cloneBase(); }
+checkD1Status();
+
+const initialKey = getStorageKey(currentUserEmail);
+let saved = localStorage.getItem(initialKey) || (!currentUserEmail ? localStorage.getItem('routineLabEvents') : null);
+if(saved){
+  try { events = JSON.parse(saved); } catch(e){ cloneBase(); }
+} else {
+  cloneBase();
+}
+setColorPickerValue(getCategoryColor($('taskType').value));
 render();
 updateMetrics();
+
+// If user was previously logged in, pull the latest routine from Cloudflare D1
+if(currentUserEmail){
+  fetch(`/api/schedule?email=${encodeURIComponent(currentUserEmail)}`)
+    .then(r => r.json())
+    .then(d => {
+      if(d.connected) markD1Connected(true);
+      if(d.found && Array.isArray(d.events) && d.events.length){
+        events = d.events;
+        saveLocal(false);
+        render();
+        updateMetrics();
+        $('statusText').textContent = `Synced: loaded from D1 (${currentUserEmail})`;
+      }
+    })
+    .catch(()=>{});
+}
 </script>
 </body>
 </html>

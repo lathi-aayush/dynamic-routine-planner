@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "description": "Dynamic Routine & Timetable Optimizer on Cloudflare Pages",
   "scripts": {
-    "dev": "wrangler pages dev . --compatibility-date=2024-01-01",
-    "deploy": "wrangler pages deploy . --project-name=routine-planner"
+    "dev": "wrangler pages dev . --compatibility-date=2024-01-01 --d1 DB=routine-planner-db",
+    "db:init": "wrangler d1 execute routine-planner-db --local --file=schema.sql",
+    "db:remote-init": "wrangler d1 execute routine-planner-db --remote --file=schema.sql",
+    "deploy": "wrangler pages deploy . --project-name=dynamic-routine-planner"
   },
   "devDependencies": {
     "wrangler": "^3.107.0"

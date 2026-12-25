@@ -1,9 +1,38 @@
-// Cloudflare Pages Function: Email Login Endpoint
+// Cloudflare Pages Function: Email Login Endpoint & D1 Status
+export async function onRequestGet(context) {
+  const { env } = context;
+  try {
+    if (env.DB) {
+      const stats = await env.DB.prepare('SELECT count(*) as count FROM users').first();
+      return new Response(JSON.stringify({
+        connected: true,
+        database: 'routine-planner-db',
+        userCount: stats ? stats.count : 0
+      }), {
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+    return new Response(JSON.stringify({
+      connected: false,
+      mode: 'mock',
+      message: 'env.DB binding not active'
+    }), {
+      headers: { 'Content-Type': 'application/json' }
+    });
+  } catch (err) {
+    return new Response(JSON.stringify({ connected: false, error: err.message }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
 
   try {
-    const { email } = await request.json();
+    const data = await request.json();
+    const email = (data.email || '').trim().toLowerCase();
 
     if (!email || !email.includes('@')) {
       return new Response(JSON.stringify({ error: 'Valid email required' }), {
@@ -31,6 +60,8 @@ export async function onRequestPost(context) {
 
       return new Response(JSON.stringify({
         success: true,
+        connected: true,
+        database: 'routine-planner-db',
         email,
         token,
         userId: resolvedUserId,
@@ -43,6 +74,7 @@ export async function onRequestPost(context) {
     // Fallback if local/mock environment without D1 bound
     return new Response(JSON.stringify({
       success: true,
+      connected: false,
       email,
       token,
       userId,

@@ -3,7 +3,9 @@ export async function onRequestPost(context) {
   const { request, env } = context;
 
   try {
-    const { email, imageBase64 } = await request.json();
+    const data = await request.json();
+    const email = (data.email || '').trim().toLowerCase();
+    const imageBase64 = data.imageBase64;
 
     if (!email || !imageBase64) {
       return new Response(JSON.stringify({ error: 'Email and imageBase64 are required' }), {
